@@ -6,6 +6,10 @@
   "gas_rpc_urls": [
     "https://ethereum-rpc.publicnode.com",
     "https://eth.llamarpc.com",
+    "https://1rpc.io/eth",
+    "https://eth.drpc.org",
+    "https://rpc.ankr.com/eth",
+    "https://eth.merkle.io",
     "https://cloudflare-eth.com"
   ],
   "price_apis": [
@@ -14,12 +18,28 @@
       "url": "https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT"
     },
     {
-      "type": "coingecko",
-      "url": "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd"
+      "type": "okx",
+      "url": "https://www.okx.com/api/v5/market/ticker?instId=ETH-USDT"
+    },
+    {
+      "type": "bybit",
+      "url": "https://api.bybit.com/v5/market/tickers?category=spot&symbol=ETHUSDT"
+    },
+    {
+      "type": "kraken",
+      "url": "https://api.kraken.com/0/public/Ticker?pair=ETHUSD"
     },
     {
       "type": "coinbase",
       "url": "https://api.coinbase.com/v2/prices/ETH-USD/spot"
+    },
+    {
+      "type": "coingecko",
+      "url": "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd"
+    },
+    {
+      "type": "cryptocompare",
+      "url": "https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD"
     }
   ]
 }

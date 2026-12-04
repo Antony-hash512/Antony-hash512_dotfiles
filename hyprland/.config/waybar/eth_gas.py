@@ -61,10 +61,18 @@ def parse_price_usd(api_type: str, data: dict) -> float | None:
     """Extract ETH/USD price from supported API response formats."""
     if api_type == "binance":
         return float(data["price"])
+    if api_type == "okx":
+        return float(data["data"][0]["last"])
+    if api_type == "bybit":
+        return float(data["result"]["list"][0]["lastPrice"])
+    if api_type == "kraken":
+        return float(data["result"]["XETHZUSD"]["c"][0])
     if api_type == "coingecko":
         return float(data["ethereum"]["usd"])
     if api_type == "coinbase":
         return float(data["data"]["amount"])
+    if api_type == "cryptocompare":
+        return float(data["USD"])
     return None
 
 
