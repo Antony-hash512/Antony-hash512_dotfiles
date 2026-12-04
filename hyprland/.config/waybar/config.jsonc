@@ -177,7 +177,7 @@
         ]
     },
     "backlight": {
-        //"scroll-step":·1,
+        "scroll-step": 5,
         // "device": "acpi_video1",
         "format": "{percent}% {icon}",
         "format-icons": [
