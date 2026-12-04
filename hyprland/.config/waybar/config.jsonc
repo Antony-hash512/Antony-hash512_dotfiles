@@ -270,7 +270,12 @@
     "mpris": {
         "format": "{player_icon}",
         "format-paused": "{status_icon} {dynamic}",
-        "dynamic-len": 40,
+        "dynamic-order": [
+            "title",
+            "artist",
+            "album"
+        ],
+        "dynamic-len": 20,
         "player-icons": {
             "default": "🎜",
             "spotify": "",
