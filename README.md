@@ -64,14 +64,29 @@ stow */
 
 #### Hyprland 💧
 My desktop setup based on Hyprland. Uses the new Lua config syntax, which will be required starting from version 0.57.
-A complete list of packages from extra and AUR required for my setup, as well as additional configs if anything was missed, will be added later.
 
 **Included configs:**
 - **Hyprland** (`.config/hypr/`): `hyprland.lua`, `myColors.lua`, `autostart.sh`
-- **Waybar** (`.config/waybar/`): `config.jsonc`, `style.css`, and helper scripts/cheatsheets (`show_shortcuts.sh`, `show_shortcuts.txt`, `systemd.txt`, `bash_commands_js.html`)
+- **Waybar** (`.config/waybar/`): `config.jsonc`, `style.css`, `eth_gas.py`, `eth_gas_sources.json`, and helper scripts/cheatsheets (`show_shortcuts.sh`, `show_shortcuts.txt`, `systemd.txt`, `bash_commands_js.html`)
+  - **ETH Gas & Price Widget (`custom/eth`):** Displays Ethereum gas price in **Gwei** and ETH price in **Pwei** (`$/Pwei`, `Pwei/$`, or `$/ETH` — configurable in `eth_gas_sources.json`). Automatically hides when offline or if APIs are unreachable, and supports click-to-refresh (rate-limited to once every 10 seconds).
 - **Wofi** (`.config/wofi/`): `config`, `style.css`
 - **Wlogout** (`.config/wlogout/`): `layout`
 - **Kitty** (`.config/kitty/`): `kitty.conf`
+
+**Arch Linux Packages:**
+- **Official (`extra`):**
+  ```bash
+  sudo pacman -S --needed hyprland xdg-desktop-portal-hyprland polkit-gnome \
+    waybar wofi kitty mako swaylock gmrun thunar firefox blueman pavucontrol \
+    network-manager-applet wireplumber brightnessctl playerctl libnotify \
+    htop btop python fish neovim mpv git git-delta meld stow \
+    ttf-roboto ttf-jetbrains-mono-nerd noto-fonts-emoji ttf-font-awesome
+  ```
+- **AUR (`yay` / `paru`):**
+  ```bash
+  paru -S --needed wlogout nwg-dock-hyprland hyprshell grimblast-git
+  ```
+  *(Optional: `flatpak` if you use Obsidian via `Super + O`.)*
 
 #### Fish 🐟
 
@@ -202,14 +217,29 @@ stow */
 
 #### Hyprland 💧
 Сборка моего рабочего стола на базе Hyprland. Задействован новый lua-синтаксис конфига, который будет обязателен начиная с версии 0.57.
-Полный список пакетов из extra и aur, которые необходимо установить для моей сборки и дополнительные конфиги, если я что-то пропустил добавлю чуть позже.
 
 **Содержимое модуля (конфиги):**
 - **Hyprland** (`.config/hypr/`): `hyprland.lua`, `myColors.lua`, `autostart.sh`
-- **Waybar** (`.config/waybar/`): `config.jsonc`, `style.css`, а также вспомогательные скрипты и шпаргалки (`show_shortcuts.sh`, `show_shortcuts.txt`, `systemd.txt`, `bash_commands_js.html`)
+- **Waybar** (`.config/waybar/`): `config.jsonc`, `style.css`, `eth_gas.py`, `eth_gas_sources.json`, а также вспомогательные скрипты и шпаргалки (`show_shortcuts.sh`, `show_shortcuts.txt`, `systemd.txt`, `bash_commands_js.html`)
+  - **Виджет газа и цены ETH (`custom/eth`):** показывает стоимость газа в **Gwei** и цену ETH в **Pwei** в долларах (`$/Pwei`, `Pwei/$` или `$/ETH` — настраивается и перечисляются источники API в `eth_gas_sources.json`). Автоматически скрывается, если нет интернета или API недоступны, и обновляется по клику (с ограничением не чаще раза в 10 секунд).
 - **Wofi** (`.config/wofi/`): `config`, `style.css`
 - **Wlogout** (`.config/wlogout/`): `layout`
 - **Kitty** (`.config/kitty/`): `kitty.conf`
+
+**Пакеты для Arch Linux:**
+- **Официальные репозитории (`extra`):**
+  ```bash
+  sudo pacman -S --needed hyprland xdg-desktop-portal-hyprland polkit-gnome \
+    waybar wofi kitty mako swaylock gmrun thunar firefox blueman pavucontrol \
+    network-manager-applet wireplumber brightnessctl playerctl libnotify \
+    htop btop python fish neovim mpv git git-delta meld stow \
+    ttf-roboto ttf-jetbrains-mono-nerd noto-fonts-emoji ttf-font-awesome
+  ```
+- **AUR (`yay` / `paru`):**
+  ```bash
+  paru -S --needed wlogout nwg-dock-hyprland hyprshell grimblast-git
+  ```
+  *(Опционально: `flatpak`, если используете Obsidian по `Super + O`.)*
 
 #### Fish 🐟
 
