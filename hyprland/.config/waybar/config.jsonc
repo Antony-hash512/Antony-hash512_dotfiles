@@ -302,6 +302,8 @@
         "exec": "~/.config/waybar/eth_gas.py",
         "return-type": "json",
         "interval": 30,
+        "signal": 8,
+        "on-click": "pkill -RTMIN+8 waybar",
         "tooltip": true
     }
 }

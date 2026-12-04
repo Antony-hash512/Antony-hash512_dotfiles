@@ -7,12 +7,15 @@ so Waybar automatically hides the widget.
 """
 
 import json
+import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 SOURCES_FILE = Path(__file__).resolve().parent / "eth_gas_sources.json"
+CACHE_FILE = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "waybar_eth_gas_cache.json"
 USER_AGENT = "waybar-eth-gas/1.0"
 WEI_PER_GWEI = 1_000_000_000
 PWEI_PER_ETH = 1_000
@@ -94,19 +97,61 @@ def format_price(eth_usd: float, mode: str) -> str:
     return f"{pwei_per_usd:.2f} Pwei/$"
 
 
+def read_fresh_cache(min_interval: float) -> dict | None:
+    """Return cached output if it is newer than min_interval seconds."""
+    if min_interval <= 0 or not CACHE_FILE.exists():
+        return None
+    try:
+        cached = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+        if time.time() - float(cached.get("ts", 0)) < min_interval:
+            output = cached.get("output")
+            if isinstance(output, dict) and "text" in output:
+                return output
+    except Exception:
+        pass
+    return None
+
+
+def write_cache(output: dict) -> None:
+    """Persist the latest output with current timestamp."""
+    try:
+        CACHE_FILE.write_text(
+            json.dumps({"ts": time.time(), "output": output}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+
+
+def clear_cache() -> None:
+    """Remove stale cache when sources are unreachable."""
+    try:
+        CACHE_FILE.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
 def main() -> int:
     try:
         cfg = load_config()
     except Exception:
         return 0
 
+    min_interval = float(cfg.get("min_update_interval_seconds", 10))
+    cached_output = read_fresh_cache(min_interval)
+    if cached_output is not None:
+        print(json.dumps(cached_output, ensure_ascii=False))
+        return 0
+
     timeout = float(cfg.get("timeout_seconds", 3))
     gas_res = fetch_gas_gwei(cfg.get("gas_rpc_urls", []), timeout)
     if gas_res is None:
+        clear_cache()
         return 0
 
     price_res = fetch_eth_usd(cfg.get("price_apis", []), timeout)
     if price_res is None:
+        clear_cache()
         return 0
 
     gas_gwei, gas_src = gas_res
@@ -127,6 +172,7 @@ def main() -> int:
         "text": f"⛽ {gas_gwei:.1f} Gwei · {price_str}",
         "tooltip": tooltip,
     }
+    write_cache(output)
     print(json.dumps(output, ensure_ascii=False))
     return 0
 

@@ -2,6 +2,7 @@
   "_comment_price_mode": "Available modes: 'pwei_per_usd' (Pwei/$), 'usd_per_pwei' ($/Pwei), 'eth_usd' ($/ETH)",
   "price_mode": "usd_per_pwei",
   "timeout_seconds": 3,
+  "min_update_interval_seconds": 10,
   "gas_rpc_urls": [
     "https://ethereum-rpc.publicnode.com",
     "https://eth.llamarpc.com",
