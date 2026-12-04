@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Project Template</title>
+  <script>
+    // Apply saved/system/scheduled theme before first paint to prevent flash
+    (function () {
+      try {
+        var id = (location.pathname.split('/').pop() || 'index').replace(/[^a-z0-9_-]/gi, '_');
+        var noSave = localStorage.getItem('tpl_' + id + '_nosave') === '1';
+        var raw = !noSave && localStorage.getItem('tpl_' + id + '_settings');
+        var mode = (raw && JSON.parse(raw).theme) || 'system';
+        if (['light', 'dark', 'system', 'daynight'].indexOf(mode) < 0) mode = 'system';
+        var h = new Date().getHours();
+        var dark = mode === 'dark'
+          || (mode === 'daynight' && (h < 7 || h >= 19))
+          || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var eff = dark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', eff);
+        document.documentElement.style.colorScheme = eff;
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg-primary: #07090e;
+      --bg-card: rgba(18, 24, 38, 0.78);
+      --bg-card-secondary: rgba(13, 18, 31, 0.65);
+      --bg-input: rgba(13, 18, 31, 0.85);
+      --bg-pill: rgba(0, 0, 0, 0.22);
+      --bg-radial-1: rgba(99, 102, 241, 0.09);
+      --bg-radial-2: rgba(217, 70, 239, 0.06);
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: #6366f1;
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --title-gradient: linear-gradient(135deg, #ffffff 0%, #cbd5e1 55%, #94a3b8 100%);
+
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      --accent-glow: rgba(99, 102, 241, 0.28);
+
+      --ctrl-active-bg: rgba(99, 102, 241, 0.2);
+      --ctrl-active-border: rgba(99, 102, 241, 0.48);
+      --ctrl-active-text: #a5b4fc;
+      --ctrl-hover-bg: rgba(255, 255, 255, 0.05);
+
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --danger-solid: #ef4444;
+
+      --toast-bg: rgba(15, 23, 42, 0.94);
+      --toast-text: #f8fafc;
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-subtle);
+
+      --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-full: 9999px;
+      --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-secondary: rgba(248, 250, 252, 0.9);
+      --bg-input: #ffffff;
+      --bg-pill: rgba(15, 23, 42, 0.05);
+      --bg-radial-1: rgba(99, 102, 241, 0.07);
+      --bg-radial-2: rgba(217, 70, 239, 0.05);
+
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-focus: #4f46e5;
+
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --title-gradient: linear-gradient(135deg, #0f172a 0%, #334155 60%, #475569 100%);
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-glow: rgba(79, 70, 229, 0.2);
+
+      --ctrl-active-bg: rgba(99, 102, 241, 0.12);
+      --ctrl-active-border: #6366f1;
+      --ctrl-active-text: #4f46e5;
+      --ctrl-hover-bg: rgba(15, 23, 42, 0.05);
+
+      --danger: #dc2626;
+      --danger-bg: rgba(239, 68, 68, 0.09);
+      --danger-border: rgba(239, 68, 68, 0.3);
+      --danger-solid: #dc2626;
+
+      --toast-bg: rgba(255, 255, 255, 0.96);
+      --toast-text: #0f172a;
+      --shadow-card: 0 10px 25px -6px rgba(15, 23, 42, 0.07), 0 0 0 1px var(--border-subtle);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 15% 15%, var(--bg-radial-1) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, var(--bg-radial-2) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 1.25rem 1rem 3rem;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .app-container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* Header Bar */
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.6rem 0.9rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+      padding: 0.2rem 0.35rem;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent-gradient);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .controls-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .control-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .control-hint {
+      font-size: 0.68rem;
+      line-height: 1.1;
+      color: var(--text-dim);
+      letter-spacing: 0.01em;
+      user-select: none;
+    }
+
+    .storage-group {
+      padding: 3px 6px;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.34rem 0.68rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+
+    .ctrl-btn:hover {
+      color: var(--text-main);
+      background: var(--ctrl-hover-bg);
+    }
+
+    .ctrl-btn.active {
+      color: var(--ctrl-active-text);
+      background: var(--ctrl-active-bg);
+      border-color: var(--ctrl-active-border);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.14);
+    }
+
+    .ctrl-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Show label only for the active theme button */
+    .theme-btn {
+      gap: 0;
+      padding: 0.36rem 0.52rem;
+    }
+
+    .theme-btn.active {
+      gap: 0.38rem;
+      padding: 0.36rem 0.72rem;
+    }
+
+    .theme-btn .theme-label {
+      display: inline-block;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-width var(--transition), opacity var(--transition);
+    }
+
+    .theme-btn.active .theme-label {
+      max-width: 110px;
+      opacity: 1;
+    }
+
+    /* Storage Opt-out Checkbox & Clear Button */
+    .ctrl-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.32rem 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      border-radius: var(--radius-full);
+      transition: color var(--transition);
+    }
+
+    .ctrl-checkbox-label:hover {
+      color: var(--text-main);
+    }
+
+    .custom-checkbox {
+      position: relative;
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .custom-checkbox input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .checkbox-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .checkbox-box svg {
+      width: 10px;
+      height: 10px;
+      stroke: #ffffff;
+      stroke-width: 3.2;
+      display: none;
+    }
+
+    .custom-checkbox input:checked + .checkbox-box {
+      background: var(--accent-gradient);
+      border-color: var(--accent);
+    }
+
+    .custom-checkbox input:checked + .checkbox-box svg {
+      display: block;
+    }
+
+    .ctrl-divider {
+      width: 1px;
+      height: 15px;
+      background: var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .clear-btn {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .clear-btn:hover {
+      color: #ffffff;
+      background: var(--danger-solid);
+      border-color: var(--danger-solid);
+    }
+
+    /* Hero & Cards */
+    .page-hero {
+      text-align: center;
+      padding: 0.5rem 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      background: var(--ctrl-active-bg);
+      border: 1px solid var(--ctrl-active-border);
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ctrl-active-text);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-title {
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: var(--title-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--ctrl-active-border), transparent);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .card-text {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.75rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      border: 1px solid var(--border-subtle);
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 1000;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    .custom-checkbox input:focus-visible + .checkbox-box {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 680px) {
+      .site-header {
+        justify-content: center;
+      }
+      .header-controls {
+        justify-content: center;
+      }
+      .controls-group {
+        border-radius: 12px;
+        justify-content: center;
+      }
+      .hero-title {
+        font-size: 1.65rem;
+      }
+      .card {
+        padding: 1.25rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header: Brand, Language Switcher, Theme Switcher, localStorage Controls -->
+    <header class="site-header">
+      <div class="header-left">
+        <a href="#" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </span>
+          <span data-i18n="brandName">Template</span>
+        </a>
+
+        <!-- Language Switcher (populated dynamically from I18N; EN & RU by default) -->
+        <div class="controls-group" id="lang-switcher" role="group" data-i18n-aria="langGroupAria" aria-label="Language">
+          <button type="button" class="ctrl-btn lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="ctrl-btn lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Theme Switcher: Light, Dark, System (default), Day/Night -->
+        <div class="control-wrap">
+          <div class="controls-group" id="theme-switcher" role="group" data-i18n-aria="themeGroupAria" aria-label="Theme">
+            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="light" data-i18n-title="themeLightTip" aria-pressed="false">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <span class="theme-label" data-i18n="themeLight">Light</span>
+            </button>
+
+            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="dark" data-i18n-title="themeDarkTip" aria-pressed="false">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+              <span class="theme-label" data-i18n="themeDark">Dark</span>
+            </button>
+
+            <button type="button" class="ctrl-btn theme-btn active" data-theme-mode="system" data-i18n-title="themeSystemTip" aria-pressed="true">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+              <span class="theme-label" data-i18n="themeSystem">System</span>
+            </button>
+
+            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="daynight" data-i18n-title="themeDayNightTip" aria-pressed="false">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path>
+                <path d="m19.07 4.93-1.41 1.41"></path>
+                <path d="M16 12a4 4 0 0 0-8 0"></path>
+                <path d="M2 16h20"></path>
+                <path d="M6 20h12"></path>
+              </svg>
+              <span class="theme-label" data-i18n="themeDayNight">Day/Night</span>
+            </button>
+          </div>
+          <span class="control-hint" data-i18n="themeHint">Theme</span>
+        </div>
+
+        <!-- localStorage Controls: Opt-out & Clear -->
+        <div class="control-wrap">
+          <div class="controls-group storage-group" role="group" data-i18n-aria="storageGroupAria" aria-label="Settings storage">
+            <label class="ctrl-checkbox-label" for="cb-dont-save" data-i18n-title="dontSaveTip">
+              <span class="custom-checkbox">
+                <input type="checkbox" id="cb-dont-save">
+                <span class="checkbox-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+              </span>
+              <span data-i18n="dontSave">Don't save</span>
+            </label>
+
+            <span class="ctrl-divider" aria-hidden="true"></span>
+
+            <button type="button" class="ctrl-btn clear-btn" id="btn-clear-storage" data-i18n-title="clearStorageTip">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span data-i18n="clearStorage">Clear</span>
+            </button>
+          </div>
+          <span class="control-hint" data-i18n="storageHint">Settings (localStorage)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- === MAIN CONTENT START (replace with your project UI) === -->
+    <section class="page-hero">
+      <div class="hero-badge" data-i18n="heroBadge">Static HTML Template</div>
+      <h1 class="hero-title" data-i18n="heroTitle">Ready-to-Use Page Template</h1>
+      <p class="hero-subtitle" data-i18n="heroSubtitle">
+        Standalone serverless page with themes, localization, URL language links, and localStorage controls.
+      </p>
+    </section>
+
+    <main class="card">
+      <div class="card-header">
+        <h2 class="card-title" data-i18n="cardTitle">Content</h2>
+      </div>
+      <p class="card-text" data-i18n="cardText">
+        Replace this block with your application interface. Theme switching, translations, and settings persistence are already wired up.
+      </p>
+    </main>
+    <!-- === MAIN CONTENT END === -->
+
+    <footer class="site-footer">
+      <span data-i18n="footerNote">100% client-side • Works offline via file:// without a server</span>
+      <span>HTML Template</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & TRANSLATIONS
+    // Add a new language by adding an entry to I18N (e.g. de: { _label: 'DE', _name: 'Deutsch', ... }).
+    // Header buttons and ?lang=<code> URL parameter pick it up automatically.
+    // =========================================================================
+    const CONFIG = {
+      defaultLang: 'en',
+      defaultTheme: 'system',
+      dayStartHour: 7,   // 07:00 -> light
+      nightStartHour: 19 // 19:00 -> dark
+    };
+
+    const I18N = {
+      en: {
+        _label: 'EN',
+        _name: 'English',
+        pageTitle: 'Project Template',
+        brandName: 'Template',
+        langGroupAria: 'Language selection',
+        themeGroupAria: 'Theme selection',
+        storageGroupAria: 'Settings storage controls',
+        themeLight: 'Light',
+        themeDark: 'Dark',
+        themeSystem: 'System',
+        themeDayNight: 'Day/Night',
+        themeLightTip: 'Light theme',
+        themeDarkTip: 'Dark theme',
+        themeSystemTip: 'Match operating system theme',
+        themeDayNightTip: 'Day/Night: light 07:00–19:00, dark at night',
+        themeHint: 'Theme',
+        dontSave: "Don't save",
+        dontSaveTip: 'Do not save user settings in localStorage',
+        clearStorage: 'Clear',
+        clearStorageTip: 'Remove saved settings from localStorage',
+        storageHint: 'Settings (localStorage)',
+        toastCleared: 'Saved settings cleared from localStorage',
+        toastSaveOff: 'Saving settings to localStorage disabled',
+        toastSaveOn: 'Saving settings to localStorage enabled',
+        heroBadge: 'Static HTML Template',
+        heroTitle: 'Ready-to-Use Page Template',
+        heroSubtitle: 'Standalone serverless page with themes, localization, URL language links, and localStorage controls.',
+        cardTitle: 'Content',
+        cardText: 'Replace this block with your application interface. Theme switching, translations, and settings persistence are already wired up.',
+        footerNote: '100% client-side • Works offline via file:// without a server'
+      },
+      ru: {
+        _label: 'RU',
+        _name: 'Русский',
+        pageTitle: 'Шаблон проекта',
+        brandName: 'Шаблон',
+        langGroupAria: 'Выбор языка',
+        themeGroupAria: 'Выбор темы оформления',
+        storageGroupAria: 'Управление сохранением настроек',
+        themeLight: 'Светлая',
+        themeDark: 'Тёмная',
+        themeSystem: 'Системная',
+        themeDayNight: 'День/Ночь',
+        themeLightTip: 'Светлая тема',
+        themeDarkTip: 'Тёмная тема',
+        themeSystemTip: 'Как в операционной системе',
+        themeDayNightTip: 'День/Ночь: светлая 07:00–19:00, тёмная ночью',
+        themeHint: 'Тема оформления',
+        dontSave: 'Не сохранять',
+        dontSaveTip: 'Не сохранять пользовательские настройки в localStorage',
+        clearStorage: 'Очистить',
+        clearStorageTip: 'Удалить сохранённые настройки из localStorage',
+        storageHint: 'Настройки (localStorage)',
+        toastCleared: 'Сохранённые настройки удалены из localStorage',
+        toastSaveOff: 'Сохранение настроек в localStorage отключено',
+        toastSaveOn: 'Сохранение настроек в localStorage включено',
+        heroBadge: 'Статический HTML-шаблон',
+        heroTitle: 'Готовый шаблон страницы',
+        heroSubtitle: 'Автономная страница без сервера с темами, локализацией, языковыми ссылками и управлением localStorage.',
+        cardTitle: 'Содержимое',
+        cardText: 'Замените этот блок интерфейсом вашего приложения. Переключение темы, перевод и сохранение настроек уже подключены.',
+        footerNote: '100% клиентская страница • Работает локально через file:// без сервера'
+      }
+    };
+
+    // =========================================================================
+    // 2. SAFE LOCALSTORAGE MANAGER (scoped by filename so multiple file:// pages don't collide)
+    // =========================================================================
+    const PAGE_ID = (location.pathname.split('/').pop() || 'index').replace(/[^a-z0-9_-]/gi, '_');
+    const SETTINGS_KEY = `tpl_${PAGE_ID}_settings`;
+    const NOSAVE_KEY = `tpl_${PAGE_ID}_nosave`;
+    const VALID_THEMES = ['light', 'dark', 'system', 'daynight'];
+
+    function rawGet(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function rawSet(key, val) {
+      try { localStorage.setItem(key, val); } catch {}
+    }
+    function rawRemove(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
+    let isSaveDisabled = rawGet(NOSAVE_KEY) === '1';
+    let settings = (function loadSettings() {
+      if (isSaveDisabled) return {};
+      try {
+        const parsed = JSON.parse(rawGet(SETTINGS_KEY) || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    })();
+
+    function saveSetting(key, value) {
+      settings[key] = value;
+      if (!isSaveDisabled) {
+        rawSet(SETTINGS_KEY, JSON.stringify(settings));
+      }
+    }
+
+    function getSetting(key, fallback) {
+      return settings[key] !== undefined ? settings[key] : fallback;
+    }
+
+    // =========================================================================
+    // 3. TOAST NOTIFICATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // =========================================================================
+    // 4. INTERNATIONALIZATION (i18n) + ?lang= URL SUPPORT
+    // =========================================================================
+    function isValidLang(code) {
+      return Boolean(code && Object.prototype.hasOwnProperty.call(I18N, code));
+    }
+
+    function resolveInitialLang() {
+      try {
+        const urlLang = (new URLSearchParams(location.search).get('lang') || '').toLowerCase().trim();
+        if (isValidLang(urlLang)) return urlLang;
+      } catch {}
+      const saved = getSetting('lang', '');
+      return isValidLang(saved) ? saved : CONFIG.defaultLang;
+    }
+
+    let currentLang = resolveInitialLang();
+
+    function t(key) {
+      return I18N[currentLang]?.[key] ?? I18N[CONFIG.defaultLang]?.[key] ?? key;
+    }
+
+    // shortcut: pill buttons wrap past ~6 languages, switch #lang-switcher to <select> if 10+ locales are added
+    function renderLangButtons() {
+      const group = document.getElementById('lang-switcher');
+      if (!group) return;
+      group.innerHTML = '';
+      for (const [code, dict] of Object.entries(I18N)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ctrl-btn lang-btn';
+        btn.dataset.lang = code;
+        btn.textContent = dict._label || code.toUpperCase();
+        btn.title = dict._name || code;
+        btn.addEventListener('click', () => setLang(code, true));
+        group.appendChild(btn);
+      }
+    }
+
+    function setLang(lang, userInitiated = false) {
+      if (!isValidLang(lang)) return;
+      currentLang = lang;
+      if (userInitiated) {
+        saveSetting('lang', lang);
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set('lang', lang);
+          history.replaceState(null, '', url.toString());
+        } catch {}
+      }
+
+      document.documentElement.lang = lang;
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = t(el.dataset.i18nTitle);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        el.setAttribute('aria-label', t(el.dataset.i18nAria));
+      });
+
+      document.querySelectorAll('#lang-switcher .lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    // =========================================================================
+    // 5. THEME MANAGER: light | dark | system (default) | daynight (07:00-19:00)
+    // =========================================================================
+    const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function resolveInitialTheme() {
+      const saved = getSetting('theme', '');
+      return VALID_THEMES.includes(saved) ? saved : CONFIG.defaultTheme;
+    }
+
+    let currentTheme = resolveInitialTheme();
+
+    function getEffectiveTheme(mode) {
+      if (mode === 'light' || mode === 'dark') return mode;
+      if (mode === 'daynight') {
+        const h = new Date().getHours();
+        return (h >= CONFIG.dayStartHour && h < CONFIG.nightStartHour) ? 'light' : 'dark';
+      }
+      return systemDarkQuery && systemDarkQuery.matches ? 'dark' : 'light';
+    }
+
+    function setTheme(mode, userInitiated = false) {
+      if (!VALID_THEMES.includes(mode)) return;
+      currentTheme = mode;
+      if (userInitiated) {
+        saveSetting('theme', mode);
+      }
+      const effective = getEffectiveTheme(mode);
+      document.documentElement.setAttribute('data-theme', effective);
+      document.documentElement.style.colorScheme = effective;
+
+      document.querySelectorAll('#theme-switcher .theme-btn').forEach(btn => {
+        const active = btn.dataset.themeMode === mode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION & EVENT WIRING
+    // =========================================================================
+    renderLangButtons();
+    setLang(currentLang, false);
+    setTheme(currentTheme, false);
+
+    document.querySelectorAll('#theme-switcher .theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.themeMode, true));
+    });
+
+    if (systemDarkQuery && systemDarkQuery.addEventListener) {
+      systemDarkQuery.addEventListener('change', () => {
+        if (currentTheme === 'system') setTheme('system', false);
+      });
+    }
+
+    // Re-evaluate Day/Night schedule every minute and when tab wakes up
+    setInterval(() => {
+      if (currentTheme === 'daynight') setTheme('daynight', false);
+    }, 60_000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentTheme === 'daynight') setTheme('daynight', false);
+    });
+
+    // Storage opt-out checkbox & clear button
+    const cbDontSave = document.getElementById('cb-dont-save');
+    const btnClearStorage = document.getElementById('btn-clear-storage');
+
+    cbDontSave.checked = isSaveDisabled;
+    cbDontSave.addEventListener('change', () => {
+      isSaveDisabled = cbDontSave.checked;
+      if (isSaveDisabled) {
+        rawRemove(SETTINGS_KEY);
+        rawSet(NOSAVE_KEY, '1');
+        showToast(t('toastSaveOff'));
+      } else {
+        rawRemove(NOSAVE_KEY);
+        settings.lang = currentLang;
+        settings.theme = currentTheme;
+        rawSet(SETTINGS_KEY, JSON.stringify(settings));
+        showToast(t('toastSaveOn'));
+      }
+    });
+
+    btnClearStorage.addEventListener('click', () => {
+      settings = {};
+      rawRemove(SETTINGS_KEY);
+      showToast(t('toastCleared'));
+    });
+  </script>
+</body>
+</html>
