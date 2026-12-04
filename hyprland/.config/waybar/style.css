@@ -93,7 +93,8 @@ button:hover {
 #idle_inhibitor,
 #scratchpad,
 #power-profiles-daemon,
-#mpd {
+#mpd,
+#custom-eth {
     padding: 0 10px;
     color: #ffffff;
 }
@@ -225,6 +226,10 @@ label:focus {
 
 #mpris.custom-vlc {
     background-color: #ffa000;
+}
+
+#custom-eth {
+    background-color: #3b4252;
 }
 
 #temperature {

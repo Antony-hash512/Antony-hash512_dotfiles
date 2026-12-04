@@ -25,6 +25,7 @@
         //"idle_inhibitor",
         "pulseaudio",
         "network",
+        "custom/eth",
         //"power-profiles-daemon",
         "cpu",
         "memory",
@@ -296,5 +297,11 @@
             "suspend": "systemctl suspend",
             "hibernate": "systemctl hibernate"
         }
+    },
+    "custom/eth": {
+        "exec": "~/.config/waybar/eth_gas.py",
+        "return-type": "json",
+        "interval": 30,
+        "tooltip": true
     }
 }

@@ -1,0 +1,24 @@
+{
+  "_comment_price_mode": "Available modes: 'pwei_per_usd' (Pwei/$), 'usd_per_pwei' ($/Pwei), 'eth_usd' ($/ETH)",
+  "price_mode": "pwei_per_usd",
+  "timeout_seconds": 3,
+  "gas_rpc_urls": [
+    "https://ethereum-rpc.publicnode.com",
+    "https://eth.llamarpc.com",
+    "https://cloudflare-eth.com"
+  ],
+  "price_apis": [
+    {
+      "type": "binance",
+      "url": "https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT"
+    },
+    {
+      "type": "coingecko",
+      "url": "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd"
+    },
+    {
+      "type": "coinbase",
+      "url": "https://api.coinbase.com/v2/prices/ETH-USD/spot"
+    }
+  ]
+}
